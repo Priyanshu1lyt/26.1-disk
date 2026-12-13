@@ -21,7 +21,25 @@ dependencies {
 	// The base Throwing Discs mod is NOT needed to compile: ThrownDiscMixin targets it by name.
 }
 
+// Textures are stored as base64 text (src/main/textures/*.png.b64) and decoded into real PNGs at build time.
+// They replace the base mod's item textures (same path: assets/throwing_discs/textures/item/).
+def texturesOut = layout.buildDirectory.dir('generated/textures')
+tasks.register('decodeTextures') {
+	def srcDir = file('src/main/textures')
+	inputs.dir(srcDir)
+	outputs.dir(texturesOut)
+	doLast {
+		def outDir = new File(texturesOut.get().asFile, 'assets/throwing_discs/textures/item')
+		outDir.mkdirs()
+		srcDir.listFiles({ f -> f.name.endsWith('.png.b64') } as FileFilter).each { f ->
+			new File(outDir, f.name - '.b64').bytes = Base64.decoder.decode(f.text.trim())
+		}
+	}
+}
+
 processResources {
+	dependsOn tasks.named('decodeTextures')
+	from(texturesOut)
 	inputs.property "version", project.version
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version
