@@ -21,8 +21,9 @@ dependencies {
 	// The base Throwing Discs mod is NOT needed to compile: ThrownDiscMixin targets it by name.
 }
 
-// Textures are stored as base64 text (src/main/textures/*.png.b64) and decoded into real PNGs at build time.
-// They replace the base mod's item textures (same path: assets/throwing_discs/textures/item/).
+// Textures are stored as small text grids (src/main/textures/*.png.txt: palette lines + 16 rows)
+// and turned into real 16x16 PNGs at build time. They use the same path as the base mod's item
+// textures (assets/throwing_discs/textures/item/), so they replace them.
 def texturesOut = layout.buildDirectory.dir('generated/textures')
 tasks.register('decodeTextures') {
 	def srcDir = file('src/main/textures')
@@ -31,8 +32,30 @@ tasks.register('decodeTextures') {
 	doLast {
 		def outDir = new File(texturesOut.get().asFile, 'assets/throwing_discs/textures/item')
 		outDir.mkdirs()
-		srcDir.listFiles({ f -> f.name.endsWith('.png.b64') } as FileFilter).each { f ->
-			new File(outDir, f.name - '.b64').bytes = Base64.decoder.decode(f.text.trim())
+		srcDir.listFiles({ f -> f.name.endsWith('.png.txt') } as FileFilter).each { f ->
+			def pal = [:]
+			def rows = []
+			f.readLines().each { raw ->
+				def line = raw.trim()
+				if (line.isEmpty()) return
+				if (line ==~ /^[A-Z]=[0-9a-fA-F]{8}$/) {
+					pal[line.substring(0, 1)] = Long.parseLong(line.substring(2), 16)
+				} else {
+					rows << line
+				}
+			}
+			def img = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+			rows.eachWithIndex { row, y ->
+				if (y >= 16) return
+				for (int x = 0; x < Math.min(16, row.length()); x++) {
+					def ch = row.substring(x, x + 1)
+					def rgba = pal[ch]
+					if (rgba == null) continue // '.' or unknown symbol = transparent
+					long argb = ((rgba & 0xFFL) << 24) | (rgba >> 8)
+					img.setRGB(x, y, Long.valueOf(argb).intValue())
+				}
+			}
+			javax.imageio.ImageIO.write(img, 'png', new File(outDir, f.name - '.txt'))
 		}
 	}
 }
