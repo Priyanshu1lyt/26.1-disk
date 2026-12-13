@@ -9,7 +9,7 @@ original throw / ricochet / return mechanics are untouched.
 | Copper | **Thunder Disc**: lightning strikes around the impact point for a few seconds |
 | Iron | **Ultimate Effect Disc**: Speed II, Jump Boost II and Invisibility on the player it hits |
 | Gold | **Obsidian Cage Disc**: temporary obsidian cage around the hit target |
-| Diamond | **Divine Healing Disc**: heals the thrower, plus Regeneration II and Absorption |
+| Diamond | **Heart Disc**: gives the thrower 20 extra hearts for 10 seconds (Health Boost, filled instantly) |
 | Netherite | **Wind Blast Disc**: knockback shockwave around the impact point |
 
 ## Requirements
@@ -25,7 +25,12 @@ original throw / ricochet / return mechanics are untouched.
 ## Config
 
 Generated on first launch at `config/throwing_discs_abilities.properties`
-(cooldowns, thunder radius/damage, cage duration, healing amount, wind knockback, ...).
+(cooldowns, thunder radius/damage, cage duration, `heart.extra_hearts`, `heart.duration_ticks`, wind knockback, ...).
+
+## Textures
+
+The new disc textures are stored as base64 in `src/main/textures/*.png.b64` and decoded into
+PNGs during the build (`decodeTextures` task in `build.gradle`).
 
 ## Building
 

@@ -118,7 +118,7 @@ public final class AbilityManager {
 			case THUNDERSTORM -> thunderstorm(level, player, where);
 			case ULTIMATE_EFFECT -> ultimateEffect(level, (ServerPlayer) target);
 			case OBSIDIAN_CAGE -> obsidianCage(level, target);
-			case DIVINE_HEALING -> divineHealing(level, player);
+			case HEART_BOOST -> heartBoost(level, player);
 			case WIND_BLAST -> windBlast(level, player, where);
 		}
 		return Result.ACTIVATED;
@@ -220,12 +220,18 @@ public final class AbilityManager {
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0f, 0.8f);
 	}
 
-	// ---- 4. DIVINE HEALING -------------------------------------------------------------------
-	private static void divineHealing(ServerLevel level, ServerPlayer owner) {
-		owner.heal(AbilityConfig.healAmount);                                              // 8 HP = 4 hearts
-		owner.addEffect(new MobEffectInstance(MobEffects.REGENERATION, AbilityConfig.regenTicks, 1), null);   // Regen II
-		owner.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, AbilityConfig.absorptionTicks, 0), null); // Absorption I
-		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, owner.getX(), owner.getY() + 1.0, owner.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
+	// ---- 4. HEART DISC -----------------------------------------------------------------------
+	/**
+	 * Gives the thrower extra hearts for a limited time (default: 20 extra hearts for 10 seconds).
+	 * Uses Health Boost: every level = +2 hearts (+4 HP), so 20 hearts = level 10 (amplifier 9).
+	 * The new hearts are filled right away; when the effect ends the extra hearts disappear.
+	 */
+	private static void heartBoost(ServerLevel level, ServerPlayer owner) {
+		int amplifier = Math.max(0, AbilityConfig.heartExtraHearts / 2 - 1);
+		owner.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, AbilityConfig.heartDurationTicks, amplifier), null);
+		owner.heal((amplifier + 1) * 4.0f); // fill the freshly added hearts
+		level.sendParticles(ParticleTypes.HEART, owner.getX(), owner.getY() + 1.0, owner.getZ(), 40, 0.5, 0.8, 0.5, 0.1);
+		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, owner.getX(), owner.getY() + 1.0, owner.getZ(), 30, 0.5, 0.8, 0.5, 0.3);
 		level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.0f);
 		level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.4f);
 	}

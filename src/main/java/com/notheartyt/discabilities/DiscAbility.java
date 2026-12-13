@@ -4,14 +4,14 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * One ability per EXISTING Throwing Disc item (no new items are registered).
- * Order matches the request: Thunderstorm, Ultimate Effect, Obsidian Cage,
- * Divine Healing, Wind Blast  ->  copper, iron, gold, diamond, netherite.
+ * Order: Thunderstorm, Ultimate Effect, Obsidian Cage, Heart Boost, Wind Blast
+ * ->  copper, iron, gold, diamond, netherite.
  */
 public enum DiscAbility {
 	THUNDERSTORM("copper_throwing_disc", "Thunder Disc", true),
 	ULTIMATE_EFFECT("iron_throwing_disc", "Ultimate Effect Disc", false),
 	OBSIDIAN_CAGE("gold_throwing_disc", "Obsidian Cage Disc", false),
-	DIVINE_HEALING("diamond_throwing_disc", "Divine Healing Disc", true),
+	HEART_BOOST("diamond_throwing_disc", "Heart Disc", true),
 	WIND_BLAST("netherite_throwing_disc", "Wind Blast Disc", true);
 
 	public final String itemName;

@@ -29,9 +29,8 @@ public final class AbilityConfig {
 
 	public static int cageDurationTicks = 200;         // 10 seconds
 
-	public static float healAmount = 8.0f;             // 4 hearts
-	public static int regenTicks = 100;                // 5 seconds, Regeneration II
-	public static int absorptionTicks = 200;           // 10 seconds, Absorption I
+	public static int heartDurationTicks = 200;        // 10 seconds
+	public static int heartExtraHearts = 20;           // 20 extra hearts (= 40 HP)
 
 	public static double windRadius = 8.0;
 	public static double windKnockback = 1.6;
@@ -57,9 +56,8 @@ public final class AbilityConfig {
 		thunderDamage = (float) getDouble(p, "thunder.damage", thunderDamage);
 		effectDurationTicks = getInt(p, "effect.duration_ticks", effectDurationTicks);
 		cageDurationTicks = getInt(p, "cage.duration_ticks", cageDurationTicks);
-		healAmount = (float) getDouble(p, "healing.amount", healAmount);
-		regenTicks = getInt(p, "healing.regeneration_ticks", regenTicks);
-		absorptionTicks = getInt(p, "healing.absorption_ticks", absorptionTicks);
+		heartDurationTicks = Math.max(1, getInt(p, "heart.duration_ticks", heartDurationTicks));
+		heartExtraHearts = Math.max(2, getInt(p, "heart.extra_hearts", heartExtraHearts));
 		windRadius = getDouble(p, "wind.radius", windRadius);
 		windKnockback = getDouble(p, "wind.knockback", windKnockback);
 
@@ -80,13 +78,12 @@ public final class AbilityConfig {
 		out.setProperty("thunder.damage", String.valueOf(thunderDamage));
 		out.setProperty("effect.duration_ticks", String.valueOf(effectDurationTicks));
 		out.setProperty("cage.duration_ticks", String.valueOf(cageDurationTicks));
-		out.setProperty("healing.amount", String.valueOf(healAmount));
-		out.setProperty("healing.regeneration_ticks", String.valueOf(regenTicks));
-		out.setProperty("healing.absorption_ticks", String.valueOf(absorptionTicks));
+		out.setProperty("heart.duration_ticks", String.valueOf(heartDurationTicks));
+		out.setProperty("heart.extra_hearts", String.valueOf(heartExtraHearts));
 		out.setProperty("wind.radius", String.valueOf(windRadius));
 		out.setProperty("wind.knockback", String.valueOf(windKnockback));
 		try (OutputStream os = Files.newOutputStream(path)) {
-			out.store(os, "Throwing Discs: Abilities (copper=thunder, iron=effect, gold=cage, diamond=healing, netherite=wind)");
+			out.store(os, "Throwing Discs: Abilities (copper=thunder, iron=effect, gold=cage, diamond=heart, netherite=wind)");
 		} catch (IOException e) {
 			DiscAbilitiesMod.LOG.warn("Could not write config", e);
 		}
