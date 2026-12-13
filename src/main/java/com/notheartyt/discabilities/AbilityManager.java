@@ -82,9 +82,8 @@ public final class AbilityManager {
 		Vec3 where = target.position().add(0, target.getBbHeight() * 0.5, 0);
 		switch (ability) {
 			case ULTIMATE_EFFECT:
-				if (!(target instanceof ServerPlayer)) return Result.NOT_APPLICABLE; // players only
-				break;
 			case OBSIDIAN_CAGE:
+				// both need a living target that was actually hit
 				if (!(target instanceof LivingEntity le) || !le.isAlive()) return Result.NOT_APPLICABLE;
 				break;
 			default:
@@ -116,7 +115,7 @@ public final class AbilityManager {
 
 		switch (ability) {
 			case THUNDERSTORM -> thunderstorm(level, player, where);
-			case ULTIMATE_EFFECT -> ultimateEffect(level, (ServerPlayer) target);
+			case ULTIMATE_EFFECT -> ultimateEffect(level, player);
 			case OBSIDIAN_CAGE -> obsidianCage(level, target);
 			case HEART_BOOST -> heartBoost(level, player);
 			case WIND_BLAST -> windBlast(level, player, where);
@@ -204,14 +203,15 @@ public final class AbilityManager {
 	}
 
 	// ---- 2. ULTIMATE EFFECT ------------------------------------------------------------------
-	private static void ultimateEffect(ServerLevel level, ServerPlayer target) {
+	/** The effects go to the THROWER (not the one who was hit). */
+	private static void ultimateEffect(ServerLevel level, ServerPlayer owner) {
 		int d = AbilityConfig.effectDurationTicks;
 		// all three applied in the same call = simultaneously
-		target.addEffect(new MobEffectInstance(MobEffects.SPEED, d, 1), null);          // Speed II
-		target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, d, 1), null);     // Jump Boost II
-		target.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, d, 0), null);   // Invisibility
-		level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + 1.0, target.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
-		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.2f);
+		owner.addEffect(new MobEffectInstance(MobEffects.SPEED, d, 1), null);          // Speed II
+		owner.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, d, 1), null);     // Jump Boost II
+		owner.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, d, 0), null);   // Invisibility
+		level.sendParticles(ParticleTypes.END_ROD, owner.getX(), owner.getY() + 1.0, owner.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+		level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.2f);
 	}
 
 	// ---- 3. OBSIDIAN CAGE --------------------------------------------------------------------

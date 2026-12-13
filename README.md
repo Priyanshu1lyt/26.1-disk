@@ -7,7 +7,7 @@ original throw / ricochet / return mechanics are untouched.
 | Disc | Ability |
 | --- | --- |
 | Copper | **Thunder Disc**: lightning strikes around the impact point for a few seconds |
-| Iron | **Ultimate Effect Disc**: Speed II, Jump Boost II and Invisibility on the player it hits |
+| Iron | **Ultimate Effect Disc**: when the disc hits a mob/player, the THROWER gets Speed II, Jump Boost II and Invisibility |
 | Gold | **Obsidian Cage Disc**: temporary obsidian cage around the hit target |
 | Diamond | **Heart Disc**: gives the thrower 20 extra hearts for 10 seconds (Health Boost, filled instantly) |
 | Netherite | **Wind Blast Disc**: knockback shockwave around the impact point |
